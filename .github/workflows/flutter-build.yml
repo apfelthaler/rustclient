@@ -43,6 +43,9 @@ env:
   # for arm64 linux because official Dart SDK does not work
   FLUTTER_ELINUX_VERSION: "3.16.9"
   TAG_NAME: "${{ inputs.upload-tag }}"
+  # RustClient: a tag ending in "-support" builds the support edition, every other tag
+  # the customer edition (incoming connections only), see apply_rustclient_settings().
+  RUSTCLIENT_EDITION: "${{ endsWith(inputs.upload-tag, '-support') && 'support' || 'kunde' }}"
   VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
   # vcpkg version: 2026.07.29
   # If we change the `VCPKG COMMIT_ID`, please remember:
@@ -1427,6 +1430,9 @@ jobs:
           arch: ${{ matrix.job.arch }}
           distro: ${{ matrix.job.distro }}
           githubToken: ${{ github.token }}
+          # the build runs in a container, which does not inherit the workflow env
+          env: |
+            RUSTCLIENT_EDITION: ${{ env.RUSTCLIENT_EDITION }}
           setup: |
             ls -l "${PWD}"
             ls -l /opt/artifacts/vcpkg/installed

@@ -2528,6 +2528,18 @@ pub fn apply_rustclient_settings() {
     ] {
         settings.insert(k.to_owned(), v.to_owned());
     }
+    drop(settings);
+    // Two editions are built from the same source. The customer edition can only be
+    // controlled: it shows ID and password and has no way to connect to other devices.
+    // The support edition (and any build without RUSTCLIENT_EDITION) keeps everything.
+    // Android is not split, the app there stays complete.
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    if option_env!("RUSTCLIENT_EDITION") == Some("kunde") {
+        config::HARD_SETTINGS
+            .write()
+            .unwrap()
+            .insert("conn-type".to_owned(), "incoming".to_owned());
+    }
 }
 
 pub fn load_custom_client() {
